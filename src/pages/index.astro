@@ -2,7 +2,7 @@
 import { ArrowDown, ArrowUpRight } from '@lucide/astro';
 import Layout from '../layouts/Layout.astro';
 import BinaryBackdrop from '../components/BinaryBackdrop.astro';
-import AsciiPortrait from '../components/AsciiPortrait.astro';
+import HalftonePortrait from '../components/HalftonePortrait.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import Certifications from '../components/Certifications.astro';
 import Achievements from '../components/Achievements.astro';
@@ -15,7 +15,7 @@ const posts = await getResearch();
  <section class="home-intro hero-expanded">
   <BinaryBackdrop hero />
   <div class="hero-copy"><p class="hero-name">Hi, I'm {profile.name}.</p><h1>&lt;{profile.handle} /&gt;<span class="terminal-cursor" aria-hidden="true">_</span></h1><p class="hero-statement">{profile.description}</p><p class="hero-role">{profile.role}</p><SocialLinks/></div>
-  <AsciiPortrait/>
+  <HalftonePortrait />
   <a class="scroll-cue" href="#overview">SCROLL TO EXPLORE <ArrowDown size={16} aria-hidden="true"/></a>
  </section>
  <section class="home-stats reveal" id="overview" aria-label="Website overview">

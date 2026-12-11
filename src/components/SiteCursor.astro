@@ -1,0 +1,41 @@
+---
+const { demo = false } = Astro.props;
+---
+
+{demo && <canvas class="star-background" data-star-background aria-hidden="true"></canvas>}
+<canvas class="star-effect" data-green-star aria-hidden="true"></canvas>
+
+<style>
+  .star-background, .star-effect {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .star-background { z-index: 0; }
+  .star-effect { z-index: 20; opacity: .82; }
+  :global([data-theme='light']) .star-effect { filter: brightness(.56) saturate(1.35); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-green-star-active]:not([data-motion='paused']) body),
+    :global(html[data-green-star-active]:not([data-motion='paused']) body *) { cursor: none !important; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .star-effect { display: none; }
+  }
+
+  :global([data-motion='paused']) .star-effect { display: none; }
+</style>
+
+<script>
+  import { mountGreenStar } from '../lib/green-star.js';
+
+  const effect = document.querySelector('[data-green-star]');
+  const background = document.querySelector('[data-star-background]');
+  if (effect instanceof HTMLCanvasElement) {
+    mountGreenStar(effect, background instanceof HTMLCanvasElement ? background : null);
+  }
+</script>

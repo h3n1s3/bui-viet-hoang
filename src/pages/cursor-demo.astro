@@ -1,0 +1,39 @@
+---
+import SiteCursor from '../components/SiteCursor.astro';
+import { withBase } from '../lib/site';
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#030d07" />
+    <title>Sao lục</title>
+  </head>
+  <body>
+    <SiteCursor demo />
+    <main>
+      <a href={withBase()}>← Trang chủ</a>
+      <h1>Sao lục</h1>
+      <p>Rê chuột, nhấp hoặc chạm để thử.</p>
+    </main>
+  </body>
+</html>
+
+<style>
+  :global(html) { color-scheme: dark; background: #000200; }
+  body { margin: 0; min-height: 100svh; touch-action: none; }
+  main {
+    position: relative;
+    z-index: 1;
+    width: fit-content;
+    padding: clamp(20px, 5vw, 64px);
+    color: #dbf4e2;
+    font: 13px/1.6 ui-monospace, monospace;
+  }
+  a { color: #9bceaa; text-underline-offset: .22em; }
+  a:focus-visible { outline: 1px solid #9bceaa; outline-offset: 5px; }
+  h1 { margin: 20px 0 0; font-size: 24px; font-weight: 500; }
+  p { margin: 4px 0 0; color: #a8c5af; }
+</style>

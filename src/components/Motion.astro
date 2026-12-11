@@ -1,6 +1,6 @@
 <script>
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const targets=document.querySelectorAll<HTMLElement>('.reveal, .matrix-backdrop, .elaina-art');
+ const targets=document.querySelectorAll<HTMLElement>('.reveal, .matrix-backdrop');
  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{entry.target.classList.toggle('in-view',entry.isIntersecting);if(entry.isIntersecting&&entry.target.classList.contains('reveal'))observer.unobserve(entry.target);}),{threshold:.08});
  targets.forEach(target=>{if(target.classList.contains('reveal')&&!reduced.matches)target.classList.add('reveal-ready');observer.observe(target);});
  const button=document.querySelector<HTMLButtonElement>('[data-motion-toggle]');

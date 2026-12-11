@@ -6,6 +6,7 @@ import { Sun, Moon } from '@lucide/astro';
 import BinaryBackdrop from '../components/BinaryBackdrop.astro';
 import '../styles/global.css';
 import Motion from '../components/Motion.astro';
+import SiteCursor from '../components/SiteCursor.astro';
 import { profile, withBase } from '../lib/site';
 interface Props {
   title?: string;
@@ -53,6 +54,7 @@ const navigation = [{ label: 'Home', path: '', key: 'home' }, { label: 'Research
       <div class="footer-inner shell"><p class="copyright">© {new Date().getFullYear()} {profile.name}. All rights reserved.</p><div class="footer-links"><a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href={withBase('rss.xml')}>RSS ↗</a></div></div>
     <button class="motion-toggle" data-motion-toggle hidden>Pause motion</button><p class="font-credit">Pixel type: <a href="https://www.dafont.com/vcrosdneue.font" target="_blank" rel="noopener noreferrer">VCR OSD Neue / Elli Sho</a> · VT323 / Peter Hull</p></footer>
     <Motion />
+    <SiteCursor />
   </body>
 </html>
 <script>
