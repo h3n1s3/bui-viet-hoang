@@ -9,8 +9,8 @@ const FRAME_MS = 1000 / 60;
 const IDLE_MS = 2500;
 const AUTO_CLICK_MS = 3200;
 const WAVES = [
-  { speed: 3, hue: 150, width: 2.5, fade: .022 },
-  { speed: 1.8, hue: 110, width: 1.8, fade: .016 },
+  { speed: 3, hue: 229, width: 2.5, fade: .022 },
+  { speed: 1.8, hue: 190, width: 1.8, fade: .016 },
 ];
 
 /** @param {CanvasRenderingContext2D} ctx @param {number} x @param {number} y @param {number} radius @param {string | CanvasGradient} fill */
@@ -74,19 +74,31 @@ function bloom(ctx, { x, y }, r, rgb, alpha) {
   disk(ctx, x, y, r, gradient);
 }
 
-/** @param {CanvasRenderingContext2D} ctx @param {Point} center @param {number} radius @param {number} s */
-function drawOuterStar(ctx, { x, y }, radius, s) {
-  const center = { x, y };
-  soft(ctx, center, radius * 1.17, 15 * s + 6, 170, .08);
-  soft(ctx, center, radius, 8 * s + 4, 148, .17);
+/** @param {CanvasRenderingContext2D} ctx @param {Point} center @param {Point} middle @param {number} radius @param {number} s */
+function drawOuterStar(ctx, center, middle, radius, s) {
+  const { x, y } = center;
+  const dx = x - middle.x;
+  const dy = y - middle.y;
+  const lag = Math.min(70, Math.hypot(dx, dy));
+  if (lag > 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.atan2(dy, dx));
+    ctx.scale(1 + lag * .013, .86);
+    bloom(ctx, { x: lag * .23, y: 0 }, 41 * s + 10, '129,103,255', lag / 70 * .32);
+    ctx.restore();
+  }
+
+  soft(ctx, center, radius * 1.17, 15 * s + 6, 244, .16);
+  soft(ctx, center, radius, 8 * s + 4, 227, .28);
 
   const bodyRadius = radius * .79;
   const body = ctx.createRadialGradient(x, y, 0, x, y, bodyRadius);
-  body.addColorStop(0, 'rgba(209,246,140,.63)');
-  body.addColorStop(.24, 'rgba(142,237,120,.48)');
-  body.addColorStop(.51, 'rgba(44,179,104,.30)');
-  body.addColorStop(.78, 'rgba(14,104,69,.17)');
-  body.addColorStop(1, 'rgba(14,104,69,0)');
+  body.addColorStop(0, 'rgba(181,204,255,.72)');
+  body.addColorStop(.24, 'rgba(138,156,255,.55)');
+  body.addColorStop(.51, 'rgba(106,106,249,.37)');
+  body.addColorStop(.78, 'rgba(73,65,205,.20)');
+  body.addColorStop(1, 'rgba(73,65,205,0)');
   disk(ctx, x, y, bodyRadius, body);
 }
 
@@ -96,19 +108,19 @@ function drawStar(ctx, layers, s, time) {
   const rA = 20 * s + 6;
   const rB = 9 * s + 3.5;
 
-  drawOuterStar(ctx, outer, rA, s);
-  orbit(ctx, outer, rA, time * .0006, 1.5, 'rgba(212,255,224,.48)');
-  orbit(ctx, outer, rA, time * .001 + 2.6, 1.2, 'rgba(125,255,200,.38)');
+  drawOuterStar(ctx, outer, middle, rA, s);
+  orbit(ctx, outer, rA, time * .0006, 1.5, 'rgba(202,212,255,.62)');
+  orbit(ctx, outer, rA, time * .001 + 2.6, 1.2, 'rgba(150,149,255,.54)');
 
-  soft(ctx, middle, rB, 4.5 * s + 2, 115, .15);
-  soft(ctx, middle, rB, .8 * s + .55, 91, .74);
-  orbit(ctx, middle, rB, time * .002, 1.1, 'rgba(232,255,213,.66)');
+  soft(ctx, middle, rB, 4.5 * s + 2, 209, .29);
+  soft(ctx, middle, rB, .8 * s + .55, 190, .94);
+  orbit(ctx, middle, rB, time * .002, 1.1, 'rgba(231,249,255,.80)');
 
-  bloom(ctx, core, 12 * s + 5, '120,230,170', .28);
-  bloom(ctx, core, 6 * s + 3, '215,250,230', .6);
-  // Preserve the mint color where the core covers both additive blooms.
+  bloom(ctx, core, 12 * s + 5, '125,192,255', .4);
+  bloom(ctx, core, 6 * s + 3, '224,242,255', .69);
+  // Keep the cool tint at the center when it covers both additive blooms.
   ctx.globalCompositeOperation = 'source-over';
-  disk(ctx, core.x, core.y, 2.8 * s + 1.5, 'rgba(225,250,235,.85)');
+  disk(ctx, core.x, core.y, 2.8 * s + 1.5, 'rgba(245,250,255,.94)');
   ctx.globalCompositeOperation = 'lighter';
 }
 
@@ -126,7 +138,7 @@ function drawBurst(ctx, { origin, age, sparks }, step) {
 
   const opacity = Math.max(0, .74 - .022 * age);
   if (!opacity) return;
-  ctx.strokeStyle = `hsla(130,100%,72%,${opacity})`;
+  ctx.strokeStyle = `hsla(206,100%,75%,${opacity})`;
   ctx.lineWidth = 1.6;
   ctx.beginPath();
   const drag = .95 ** step;
@@ -268,13 +280,10 @@ export function mountGreenStar(canvas, background) {
     if (!event.isPrimary || !enabled()) return false;
     rememberInput();
     const element = event.target;
-    if (!background && element instanceof Element) {
-      const control = element.closest('a[href], button, summary, [role="button"]');
-      if (element.closest('input, select, textarea, [contenteditable], iframe')
-        || (!control && element.closest('.article-content :is(p, li, pre, code, td, th, blockquote)'))) {
-        hide();
-        return false;
-      }
+    if (!background && element instanceof Element
+      && element.closest('input, select, textarea, [contenteditable], iframe')) {
+      hide();
+      return false;
     }
     showAt({ x: event.clientX, y: event.clientY });
     root.toggleAttribute('data-green-star-active', event.pointerType === 'mouse');
