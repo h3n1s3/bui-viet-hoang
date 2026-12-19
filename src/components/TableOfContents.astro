@@ -54,7 +54,8 @@ const headings = Astro.props.headings.filter(heading => heading.depth === 2 || h
       history.pushState(null, '', link.hash);
       target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
-      target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+      const instant = document.documentElement.dataset.motion === 'paused' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: instant ? 'instant' : 'smooth' });
     }));
     updateActive();
   }

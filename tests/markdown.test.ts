@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { createMarkdownProcessor } from '@astrojs/markdown-remark';
 import { codeWindow } from '../src/plugins/code-window.ts';
@@ -8,6 +9,20 @@ import { parseFragment, type DefaultTreeAdapterTypes } from 'parse5';
 const processor = await createMarkdownProcessor({
   shikiConfig: { theme: 'github-dark', transformers: [codeWindow()] },
   remarkPlugins: [[contentPaths, { base: '/bui-viet-hoang/' }]],
+});
+
+test('PDFy screenshots keep their order, base path and local PNG files', async () => {
+  const article = await readFile(new URL('../content/research/lab-notes.md', import.meta.url), 'utf8');
+  const pdfy = article.split(/^## PDFy\s*$/m)[1]?.split(/^## /m)[0];
+  assert.ok(pdfy, 'Missing PDFy section');
+  const { code } = await processor.render(pdfy);
+  const sources = [...code.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)].map(match => match[1]);
+  const images = ['HyNsp4tlQg', 'SkvV0EtxQl', 'Sygs0NYlQx', 'SyDAkHtl7x', 'SJ9PLSFeXg'];
+  assert.deepEqual(sources, images.map(name => `/bui-viet-hoang/research/lab-notes/${name}.png`));
+  for (const name of images) {
+    const file = await readFile(new URL(`../public/research/lab-notes/${name}.png`, import.meta.url));
+    assert.equal(file.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', name);
+  }
 });
 
 test('code fences keep highlighted code, filename chrome and an accessible copy control', async () => {

@@ -1,0 +1,101 @@
+---
+const lights = [
+  [5,52,8], [12,25,15], [23,11,6], [81,16,13], [95,46,7],
+  [91,69,15], [75,90,8], [13,75,7], [27,90,5],
+];
+---
+<div class="device" aria-hidden="true" data-device>
+  <div class="field"></div>
+  {lights.map(([left, top, size]) => <i style={`left:${left}%; top:${top}%; width:${size}px`}></i>)}
+  <div class="art"><slot /></div>
+</div>
+
+<style>
+  .device {
+    position: relative;
+    isolation: isolate;
+    color: var(--light);
+    perspective: 850px;
+    transition: color .28s;
+    --pitch: 0;
+    --yaw: 0;
+    --play: 0;
+  }
+  .field, .device::before {
+    position: absolute;
+    content: '';
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .field {
+    background-image: radial-gradient(currentColor .8px, transparent 1px);
+    background-size: 9px 9px;
+    mask-image: radial-gradient(ellipse 58% 58%, #000 20%, transparent 100%);
+    opacity: .45;
+  }
+  .device::before { background: radial-gradient(ellipse closest-side, currentColor, transparent); opacity: .13; }
+  .art {
+    position: relative;
+    transform: rotateX(calc(-5deg * var(--pitch))) rotateY(calc(7deg * var(--yaw)));
+    transition: transform .55s var(--ease-out);
+  }
+  i {
+    position: absolute;
+    aspect-ratio: 1;
+    background: currentColor;
+    clip-path: polygon(38% 0,62% 0,62% 24%,76% 24%,76% 38%,100% 38%,100% 62%,76% 62%,76% 76%,62% 76%,62% 100%,38% 100%,38% 76%,24% 76%,24% 62%,0 62%,0 38%,24% 38%,24% 24%,38% 24%);
+    transform: translate(calc(-12px * var(--yaw)), calc(-10px * var(--pitch)));
+    transition: transform .65s var(--ease-out);
+  }
+  i:nth-child(odd) { opacity: .48; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-motion="paused"]) a:is(:hover,:focus-visible,[data-playing])) .device {
+      --play: 1;
+    }
+    :global(a:is(:hover,:focus-visible,[data-playing])) i:nth-child(3n) {
+      animation: glimmer .6s var(--ease-out) both;
+    }
+  }
+  :global([data-motion="paused"]) :is(.art, i) { transform: none; }
+  @keyframes glimmer { 45% { scale: 1.8; rotate: 90deg; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .art, i { transform: none; }
+  }
+</style>
+<script>
+  const hover = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const compact = matchMedia('(hover: none), (max-width: 850px)');
+  const onScreen = new IntersectionObserver(entries => {
+    for (const {target, intersectionRatio} of entries) {
+      target.closest('a')?.toggleAttribute('data-playing', intersectionRatio >= .62);
+    }
+  }, {threshold: .62});
+
+  for (const device of document.querySelectorAll<HTMLElement>('[data-device]')) {
+    const link = device.closest('a') ?? device;
+    const reset = () => {
+      device.style.removeProperty('--pitch');
+      device.style.removeProperty('--yaw');
+    };
+    link.addEventListener('pointermove', event => {
+      if (!hover.matches || event.pointerType === 'touch' || document.documentElement.dataset.motion === 'paused') return;
+      const rect = link.getBoundingClientRect();
+      device.style.setProperty('--pitch', String(2 * (event.clientY - rect.top) / rect.height - 1));
+      device.style.setProperty('--yaw', String(2 * (event.clientX - rect.left) / rect.width - 1));
+    });
+    link.addEventListener('pointerleave', reset);
+    link.addEventListener('pointercancel', reset);
+    // On a touchscreen the animation plays as the illustration comes into view.
+    const sync = () => {
+      reset();
+      if (compact.matches) onScreen.observe(device);
+      else {
+        onScreen.unobserve(device);
+        link.removeAttribute('data-playing');
+      }
+    };
+    compact.addEventListener('change', sync);
+    sync();
+  }
+</script>

@@ -21,7 +21,8 @@ import portrait from '../assets/elaina-source.png';
     position: relative;
     isolation: isolate;
     justify-self: center;
-    width: min(100%, clamp(365px, calc((100svh - 120px) * .563), 530px));
+    /* Leave space for the header and the scroll link below the portrait. */
+    width: min(100%, clamp(180px, calc((100svh - 180px) * .563), 530px));
     aspect-ratio: 941 / 1671;
     margin: 0;
   }

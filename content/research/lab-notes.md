@@ -1,8 +1,8 @@
 ---
 title: "HACK THE BOX"
 date: 2026-09-01
-updated: 2026-12-01
-description: "Writeup for three Hack The Box web challenges: Secure Notes (Mongoose prototype pollution), Offlinea (SSRF filter bypass and Python format-string leak) and Cursed Secret Party (CSP bypass to steal the bot session)."
+updated: 2026-12-11
+description: "Four Hack The Box web challenges: Secure Notes, Offlinea, Cursed Secret Party and PDFy. The latest writeup looks at SSRF in a web-to-PDF converter."
 tags: [CTF challenge, Hack The Box]
 category: writeup
 lang: vi
@@ -717,3 +717,35 @@ Sau đó check webhook
 
 Decode và ta nhận được flag
 ![image](/research/lab-notes/ryHSFLWk7l.png)
+
+## PDFy
+
+> **Challenge Scenario**
+>
+> Welcome to PDFy, the exciting challenge where you turn your favorite web pages into portable PDF documents! It's your chance to capture, share, and preserve the best of the internet with precision and creativity. Join us and transform the way we save and cherish web content!
+
+### recon
+
+Description cho ta biết cần đọc được file mục tiêu để get flag.
+
+![Giao diện PDFy và bản PDF một trang của Google trong khung xem trước](/research/lab-notes/HyNsp4tlQg.png)
+
+Challenge chỉ có một chức năng send url và ta sẽ nhận được screenshot từ trang đó. Ở lần thử đầu, có vẻ scheme `file` bị block.
+
+![Phản hồi đầu tiên của PDFy với thông báo Malformed url](/research/lab-notes/SkvV0EtxQl.png)
+
+Ở lần thử tiếp theo, nó throw ra lỗi đáng chú ý.
+
+![Phản hồi thứ hai báo lỗi khi gen PDF bằng wkhtmltopdf](/research/lab-notes/Sygs0NYlQx.png)
+
+Lỗi này cho ta biết backend đang sử dụng thư viện `wkhtmltopdf` để gen PDF trong đó url do user kiểm soát.
+
+![Document properties của file PDF, trường Application ghi wkhtmltopdf 0.12.5](/research/lab-notes/SyDAkHtl7x.png)
+
+Xem properties của bản pdf ta thấy challenge sử dụng `wkhtmltopdf 0.12.5`, tiến hành searching ta nhận được [CVE-2022-35583](https://nvd.nist.gov/vuln/detail/CVE-2022-35583) liên quan đến SSRF. Nhưng challenge này lại có thêm bộ filter nữa.
+
+![Bản PDF chỉ hiện một khung trống ở góc trên bên trái, được khoanh đỏ](/research/lab-notes/SJ9PLSFeXg.png)
+
+Nhưng nó chỉ hiện cái frame mà ko hề chuyển hướng. Đây có thể là do cơ chế HTTP của `wkhtmltopdf` chặn đọc local file.
+
+[Bản writeup gốc của mình trên HackMD](https://hackmd.io/@henise/S1mFsBQvMx#PDFy)

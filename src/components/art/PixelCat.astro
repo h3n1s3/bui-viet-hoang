@@ -1,0 +1,24 @@
+---
+interface Props { x: number; y: number; scale?: number }
+const { x, y, scale = 1 } = Astro.props;
+---
+<g class="cat" transform={`translate(${x} ${y}) scale(${scale})`}>
+  <g class="tail">
+    <path fill="none" stroke="#0e0f1c" stroke-width="13" stroke-linejoin="round" d="M68 37h23V26h11V11h-7V0H85v-8"/>
+    <path fill="none" stroke="#494663" stroke-width="4" d="M91 36v-8h9V12h-7V2H83v-8"/>
+    <path fill="#fff5e3" d="M78-10h13v10H78z"/>
+  </g>
+  <path fill="#0e0f1c" d="M0 43V25h4V3h6v3h5v5h5v3h10v-3h5V6h5V3h6v19h5v-6h11v-3h10v4h7v6h5v9h4v15h-5v6H58v-5h-7v8H37v-4H19v8H5V47H0z"/>
+  <path fill="#36354d" d="M6 8h4v3h5v5h5v2H9v10H5zM20 14h10v4H20zM30 11h5v-1h3v4h-8zM40 7h4v17h-4zM52 19h10v-4h9v3h7v4h-7v-2h-9v2H52zM80 26h3v9h-3zM55 41h12v4H55z"/>
+  <path fill="#fb9bad" d="M9 12h2v2h2v3H9zM40 12h-2v2h-2v3h4zM23 37h5v3h-5z"/>
+  <path class="eyes" fill="currentColor" d="M10 28h8v7h-8zM32 28h8v7h-8z"/>
+  <path fill="#f9eed5" d="M8 51h9v7H8zM39 49h10v5H39zM64 45h12v5H64z"/>
+  <path d="M-4 37h10m-13 6H4m39-6h11m-9 6h11" stroke="#858099" stroke-width="2"/>
+</g>
+<style>
+  .eyes, .tail { transform-box: fill-box; }
+  .eyes { transform-origin: center; animation: blink 6s steps(1) infinite; }
+  .tail { transform-origin: bottom left; transition: transform .65s cubic-bezier(.2,.8,.2,1.5); }
+  .tail { transform: rotate(calc(20deg * var(--play, 0))); }
+  @keyframes blink { 0%, 54%, 93% { transform: scaleY(1); } 53%, 92% { transform: scaleY(.17); } }
+</style>

@@ -160,6 +160,7 @@ export function mountGreenStar(canvas, background) {
   if (!effect) return;
 
   const root = document.documentElement;
+  const compact = document.querySelector('[data-compact-cursor]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const target = { x: 0, y: 0 };
   const layers = [.055, .12, .3].map(easing => ({ position: { ...target }, easing }));
@@ -208,7 +209,8 @@ export function mountGreenStar(canvas, background) {
     width = innerWidth;
     height = innerHeight;
     if (!width || !height) return;
-    scale = Math.min(1, Math.min(width, height) / 640);
+    // Keep the archive's small pixel illustrations legible under the cursor.
+    scale = Math.min(compact ? .32 : 1, Math.min(width, height) / 640);
     const dpr = Math.min(devicePixelRatio || 1, 2);
     for (const ctx of [field, effect]) {
       if (!ctx) continue;

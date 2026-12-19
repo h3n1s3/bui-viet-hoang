@@ -1,0 +1,37 @@
+---
+// Nominal 296 × 54 deck. The device supplies the perspective transform.
+const widths = [
+  [1,1,1,1,1,1,1,1,1,1,1,1,1,2],
+  [1.5,1,1,1,1,1,1,1,1,1,1,1,1,1.5],
+  [1.8,1,1,1,1,1,1,1,1,1,1,1,2.2],
+  [2.3,1,1,1,1,1,1,1,1,1,1,2.7],
+  [1.5,1.3,1.2,6,1.2,1.3,1.2,1.3],
+];
+// Combine keys of the same color into paths instead of adding a group per key.
+const caps = { normal: '', special: '', accent: '' };
+let edges = '';
+let labels = '';
+widths.forEach((row, y) => {
+  let x = 0;
+  row.forEach((size, i) => {
+    const left = Math.round(x);
+    x += size * 19.75;
+    const width = Math.round(x) - left - 2;
+    const top = y * 11;
+    const accent = (i === 0 && y === 0) || (i === row.length - 1 && y === 2);
+    const type = accent ? 'accent' : size > 1 && size < 6 ? 'special' : 'normal';
+    const span = width - 3;
+    caps[type] += `M${left + 1.5} ${top}h${span}q1.5 0 1.5 1.5V${top+7}q0 1.5-1.5 1.5H${left+1.5}q-1.5 0-1.5-1.5V${top+1.5}q0-1.5 1.5-1.5Z`;
+    edges += `M${left+2} ${top+1.5}h${width-4}`;
+    if (size < 6) labels += `M${left+4} ${top+4}h3`;
+  });
+});
+---
+<g stroke-width=".8" stroke="#605e62" stroke-linejoin="round">
+  <path d={caps.normal + caps.special + caps.accent} fill="#918a80" transform="translate(0 1.7)"/>
+  <path d={caps.normal} fill="#ede9d6"/>
+  <path d={caps.special} fill="#bcb6aa"/>
+  <path d={caps.accent} fill="currentColor"/>
+  <path d={edges} stroke="#fff" opacity=".46"/>
+  <path d={labels} stroke="#77737a"/>
+</g>

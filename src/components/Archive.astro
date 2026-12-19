@@ -1,0 +1,52 @@
+---
+interface Props { title: string }
+const { title } = Astro.props;
+---
+<div class="archive" data-compact-cursor>
+  <header>
+    <h1><span>&lt;</span>{title} <span>/&gt;</span></h1>
+    <slot name="tools" />
+  </header>
+  <slot />
+</div>
+
+<style>
+  .archive {
+    width: min(1220px, 92%);
+    margin: 0 auto;
+    --ease-out: cubic-bezier(.2,.75,.18,1);
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding-block: clamp(38px, 6svh, 84px) clamp(28px, 4.4svh, 64px);
+  }
+
+  h1 {
+    font: clamp(42px, 4.5vw, 68px)/1.1 var(--pixel);
+    letter-spacing: -.005em;
+  }
+
+  h1 span { color: var(--accent); }
+  h1 span:first-child { margin-right: .07em; }
+
+  @media (max-width: 1023px) {
+    .archive { width: 97%; }
+  }
+
+  @media (max-width: 700px) {
+    .archive { width: 100%; }
+    header { padding-block: 30px 22px; gap: 16px; flex-wrap: wrap; }
+    h1 { font-size: clamp(33px, 9.4vw, 42px); }
+  }
+
+  :global([data-motion='paused']) .archive :global(*),
+  :global([data-motion='paused']) .archive :global(*::before),
+  :global([data-motion='paused']) .archive :global(*::after) {
+    animation: none !important;
+    transition: none !important;
+  }
+</style>

@@ -1,0 +1,170 @@
+---
+interface Props { duskOnly?: boolean }
+const { duskOnly = false } = Astro.props;
+// The screen and the small previews share the same 160 × 100 artwork.
+const stars = Array.from({ length: 60 }, (_, i) => {
+  const x = (17 * i + 3) % 160;
+  const y = (i * i + 29 * i + 9) % 57;
+  return `M${x} ${y}h1v1h-1z`;
+}).join('');
+const ridge = (heights: number[]) => {
+  let d = 'M0 100';
+  for (let x = 0; x < 160; x += 2) {
+    const i = Math.floor(x / 16);
+    const height = heights[i] + (heights[i+1] - heights[i]) * (x % 16) / 16;
+    d += `V${Math.round(height + Math.sin(x * 34) * 1.4)}h2`;
+  }
+  return d + 'V100Z';
+};
+const mountains = ridge([62,51,66,49,33,52,36,57,60,44,50]);
+const hills = ridge([59,66,59,66,75,72,61,67,53,63,56]);
+const treeline = [0,5,10,14,21,27,32,37,45,50,57,70,83,91,103,109,114,119,124,131,137,142,148,155,159];
+---
+<svg aria-hidden="true" width="0" height="0" class="scene-library" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="twilight" x2="0" y2="1">
+      <stop stop-color="#1a113f"/><stop offset=".43" stop-color="#6834ad"/>
+      <stop offset=".69" stop-color="#ff94bb"/><stop offset="1" stop-color="#39245e"/>
+    </linearGradient>
+    <path id="stars" fill="#d9fff2" d={stars}/>
+    <path id="glint" d="M-1 -4h2v3h3v2h-3v3h-2v-3h-3v-2h3z" />
+    <path id="pine" d="M0 0h-1v4h-1v3h-1v2h2v1h-2v2h-1v2h2v1h-2v2h-1v2h4v5h2v-5h4v-2h-1v-2h-2v-1h2v-2h-1v-2h-2v-1h2v-2h-1v-3h-1v-4z" />
+    <g id="scene-dusk" shape-rendering="crispEdges">
+      <path fill="url(#twilight)" d="M0 0h160v100H0z"/>
+      <use href="#stars"/>
+      <clipPath id="moon-disc"><circle cx="81" cy="39" r="25"/></clipPath>
+      <g id="sprite-dusk">
+        <circle cx="81" cy="39" r="25" stroke="#ffb5df" stroke-width="1.5" fill="#ffe7ae"/>
+        <g clip-path="url(#moon-disc)">
+          <circle data-part="eclipse" cx="34" cy="39" r="22" fill="#2c164e"/>
+        </g>
+        <g fill="#fff5fe"><use href="#glint" x="58" y="22"/><use href="#glint" x="105" y="54"/></g>
+      </g>
+      <path fill="#663590" d="M0 54h8v-4h11v-6h10v-6h10v7h7v6h10v7h48v-7h6v-7h8v-8h13v7h6v6h10v5h13v20H0z"/>
+      <path fill="#ef84c2" d="M0 61h160v22H0z"/>
+      <path fill="#ffdbb1" d="M51 61h54v2H51zM60 65h50v2H60zM57 70h38v2H57zM72 74h23v1H72zM77 78h19v1H77z"/>
+      <path fill="#281843" d="M0 41h12v8h9v5h9v7h9v5h9v9h12v5h13v4h19v-5h15v-5h11v-8h9v-5h9v-7h10v-9h14v55H0z"/>
+      <g fill="#170e31">{[3,10,15,22,27,36,41,120,129,135,143,148,156].map(x=><use href="#pine" transform={`translate(${x} ${24+Math.min(x,160-x)*.63}) scale(1.45)`}/>)}</g>
+      <path fill="#fda8d0" d="M19 33h26v1H19zM103 28h38v1h-38zM51 38h18v2H51zM98 45h17v2H98z"/>
+      <g fill="#fff5fe"><use href="#glint" x="118" y="22"/><use href="#glint" x="36" y="24"/></g>
+    </g>
+
+    {!duskOnly && <Fragment>
+      <linearGradient id="pine-sky" x2="0" y2="1">
+        <stop stop-color="#092235"/><stop offset=".46" stop-color="#1c786f"/>
+        <stop offset=".72" stop-color="#92e693"/><stop offset="1" stop-color="#11352f"/>
+      </linearGradient>
+
+      <linearGradient id="sky-blue" x2="0" y2="1">
+        <stop stop-color="#051430"/><stop offset=".74" stop-color="#1873aa"/><stop offset="1" stop-color="#071535"/>
+      </linearGradient>
+      <linearGradient id="sunset" x2="0" y2="1">
+        <stop stop-color="#3d184a"/><stop offset=".55" stop-color="#da5368"/>
+        <stop offset=".82" stop-color="#ffa95b"/><stop offset="1" stop-color="#713556"/>
+      </linearGradient>
+      <path id="cloud" d="M0 0h6v-2h7v-2h9v2h4v1h7v1h-33zM37 0h6v1h-6z"/>
+      <g id="sprite-flag" color="#99ff52">
+        <path fill="#071927" d="M-3 49V0h2v-3h5v3h2v2h10v3h12v-2h11v23h-7v3H19v-3H9v-2H3v25z"/>
+        <path fill="#fbffcd" d="M-1 2h2v47h-2zM-1-1h4v3h-4z"/>
+        <path fill="currentColor" d="M3 3h11v2h7v2h10V5h6v19h-7v2H19v-2h-7v-2H3z"/>
+        <path fill="#fff" opacity=".6" d="M3 3h11v2h6v2h-7V5H3zM30 7V5h7v2z"/>
+        <path fill="#0a1d28" opacity=".24" d="M11 5h4v17h-4zM29 7h5v17h-5z"/>
+        <path fill="#14303b" d="M17 10h3v10h-3zM23 11h3v10h-3z"/>
+      </g>
+
+      <g id="scene-flag" shape-rendering="crispEdges">
+        <path fill="url(#pine-sky)" d="M0 0h160v100H0z"/>
+        <use href="#stars" opacity=".65"/>
+        <path fill="#d1ffcd" d="M27 14h10v2h3v3h2v10h-2v3h-3v2H27v-2h-3v-3h-2V19h2v-3h3z"/>
+        <g fill="#7deab6" opacity=".68"><use href="#cloud" x="7" y="33"/><use href="#cloud" x="111" y="24"/><use href="#cloud" x="123" y="36"/></g>
+        <path fill="#27877d" d={mountains}/>
+        <path fill="#67bda0" d="M47 50l17-17-3 11-3-2-3 6-2-2zM77 55l19-19-4 12-3-3-5 8-1-2z"/>
+        <path fill="#11565a" d={hills}/>
+        <g fill="#09343d">{treeline.map(x => <use href="#pine" x={x} y={53 + (x*31)%13}/>)}</g>
+        <path fill="#092332" d="M0 60h11v8h9v4h9v4h14v-2h9v-6h7v-8h36v6h13v9h12v5h17V68h23v32H0z"/>
+        <g fill="#061b2a">{[2,10,17,24,29,37,116,127,135,141,150,157].map(x => <use href="#pine" transform={`translate(${x} ${47+(x*7)%27}) scale(1.6)`}/>)}</g>
+        <g transform="translate(72 15)"><use href="#sprite-flag"/></g>
+        <path fill="#2a6160" d="M49 76h5v-6h4v-7h37v4h9v7h7v5h-9v6h-5v7h-5v-6h-4v-9h-6v3h-4v12h-8V76h-4v7h-5v-5H49z"/>
+        <path fill="#158653" d="M50 73v-5h6v-8h8v-2h19v2h11v4h11v7h6v5H94v-6H81v3H68v-5h-6v6z"/>
+        <path fill="#85ed68" d="M50 68h6v-8h8v-2h19v2h11v4h11v4H94v-2H80v-3H62v3h-3v4h-9zM67 66h5v2h-5zM103 71h6v2h-6z"/>
+        <g fill="#f1ffcc"><use href="#glint" x="121" y="19"/><use href="#glint" x="53" y="27"/></g>
+      </g>
+
+      <g id="scene-cube" shape-rendering="crispEdges">
+        <path fill="#071823" d="M0 0h160v100H0z"/>
+        <use href="#stars" opacity=".57"/>
+        <g fill="none" stroke="#145246" stroke-width=".7">
+          {Array.from({length:15},(_,i)=><path d={`M80 54L${i*27-109} 100`} />)}
+          {[60,64,69,76,86,99].map(y => <path d={`M0 ${y}h160`} />)}
+        </g>
+        <path fill="#0a251f" d="M40 81l40-10 40 10-40 11z"/>
+        <path fill="none" stroke="#90eb28" d="M50 81l30-8 30 8-30 7z"/>
+        <g id="sprite-cube" stroke="#b4ff38" stroke-width="2.4" stroke-linejoin="bevel">
+          <g data-part="core" stroke="none">
+            <path fill="#eaff99" d="M80 28l14 8v16l-14 8-14-8V36z"/>
+            <path fill="#faffdf" d="M80 28l8 17-22-9z"/>
+            <path fill="#8bda2f" d="M80 60l8-15 6-9v16z"/>
+            <path fill="#bdff38" d="M80 60L66 36l22 9z"/>
+          </g>
+          <g data-part="lid">
+            <path fill="#678d21" d="M80 11l31 16-31 17-31-17z"/>
+            <path fill="#c8ff54" stroke="none" d="M64 26l16-8 16 8-16 9z"/>
+          </g>
+          <g data-part="left">
+            <path fill="#294528" d="M49 31l29 16v30L49 61z"/>
+            <path fill="#c8ff54" stroke="none" d="M56 43l14 8v14l-14-8z"/>
+          </g>
+          <g data-part="right">
+            <path fill="#112723" d="M82 47l29-16v30L82 77z"/>
+            <path fill="#75b231" stroke="none" d="M89 52l15-8v13l-15 8z"/>
+          </g>
+        </g>
+        <g fill="#ceff63"><use href="#glint" x="39" y="23"/><use href="#glint" x="123" y="47"/><path d="M30 41h3v3h-3zM118 22h3v3h-3zM131 35h2v2h-2zM99 10h3v3h-3z"/></g>
+      </g>
+
+      <g id="scene-lens" shape-rendering="crispEdges">
+        <path fill="url(#sky-blue)" d="M0 0h160v100H0z"/>
+        <use href="#stars"/>
+        <g fill="#0a2549">{Array.from({length:18},(_,i)=><rect x={i*9} y={59+(i*11)%25} width="10" height="43" />)}</g>
+        <path fill="#081736" d="M0 63h10v-8h5v28h12v5h8v-8h6v-7h5v13h11v6h32v-7h22v-6h12v10h7v-9h12V64h8v6h10v30H0z"/>
+        <path fill="#83ecff" d="M8 66h4v2H8zM8 71h4v2H8zM38 82h4v3h-4zM102 89h3v2h-3zM145 68h3v3h-3zM128 59h2v2h-2z"/>
+        <circle cx="80" cy="45" r="37" stroke="#548aca" fill="none" stroke-dasharray="2 3"/>
+        <g id="sprite-lens">
+          <path fill="#cbfaff" stroke="#2c7890" d="M27 44h9v-5h7v-6h8v-4h11v-4h36v4h11v4h8v6h7v5h9v4h-9v5h-7v5h-8v4H98v4H62v-4H51v-4h-8v-5h-7v-5h-9z"/>
+          <g data-part="iris">
+            <circle cx="80" cy="45" r="22" fill="#102844"/>
+            <circle cx="80" cy="45" r="18" fill="#12cbea"/>
+            <circle cx="80" cy="45" r="11" fill="#0b1637"/>
+            <path fill="#fff" d="M84 33h8v8h-8zM69 49h4v4h-4z"/>
+          </g>
+        </g>
+        <g fill="#48e8ff"><use href="#glint" x="25" y="26"/><use href="#glint" x="135" y="63"/></g>
+      </g>
+
+      <g id="scene-trophy" shape-rendering="crispEdges">
+        <path fill="url(#sunset)" d="M0 0h160v100H0z"/>
+        <use href="#stars" opacity=".75"/>
+        <path fill="#943557" d={hills}/>
+        <path fill="#4e2545" d={ridge([71,65,76,87,91,94,89,75,81,66,64])}/>
+        <path fill="#231532" d="M0 87h14v-6h18v8h10v-5h11v-5h54v5h11v8h16v-8h26v16H0z"/>
+        <g id="sprite-trophy">
+          <g stroke="#4a2436" stroke-width="3" stroke-linejoin="round">
+            <path fill="none" stroke="#ffc135" stroke-width="5" d="M59 26H46v12l9 10h12M101 26h13v12l-9 10H93"/>
+            <path fill="#ee822a" d="M56 18h48v23l-6 10-10 6h-3v9h8v6H67v-6h8v-9h-3l-10-6-6-10z"/>
+            <path fill="#ffc935" d="M53 15h54v7H53zM63 70h34v10H63z"/>
+          </g>
+          <path fill="#ffce38" d="M59 24h35v18l-7 11H72l-8-5-5-8zM78 55h4v11h-4z"/>
+          <path fill="#fff5b0" d="M61 25h4v14h-4zM55 16h42v2H55zM80 27l4 8 8 1-6 6 1 8-7-4-7 4 1-8-6-6 8-1z"/>
+        </g>
+        <g fill="#fff5ae"><use href="#glint" x="32" y="37"/><use href="#glint" x="127" y="24"/><use href="#glint" x="109" y="57"/></g>
+      </g>
+
+      <g id="scene-notes" shape-rendering="crispEdges">
+        <path fill="#0b282a" d="M0 0h160v100H0z"/>
+        <use href="#stars" opacity=".45"/>
+        <path id="sprite-notes" fill="#acffb5" stroke="#24624a" d="M42 28h8v5h7v5h7v5h7v7h-7v5h-7v5h-7v5h-8v-8h6v-5h7v-4h5v-3h-5v-4h-7v-5h-6zM77 58h38v7H77z"/>
+      </g>
+    </Fragment>}
+  </defs>
+</svg>
+<style>.scene-library { position: absolute; pointer-events: none; }</style>

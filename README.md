@@ -17,7 +17,7 @@ Open `http://127.0.0.1:4321/bui-viet-hoang/`.
 
 ```sh
 npm run check    # TypeScript and Astro diagnostics
-npm test         # Markdown, code-window, anchor and base-path regression tests
+npm test         # Markdown rendering, base paths and published CVE counts
 npm run build   # Static output in dist/
 npm run preview # Serve the production build locally
 ```
@@ -28,7 +28,7 @@ Edit `src/lib/site.ts` for the name, handle, role and GitHub profile. Edit `src/
 
 See [GUIDE.md](GUIDE.md) for the complete Vietnamese, copy-paste guide to running the site, editing the profile, adding posts, writeups, certificates, CVEs, pending reports, CTF results and projects, and publishing through GitHub Pages.
 
-The bundled HackTheBox note remains marked `sample: true`. The four CTF writeups in `content/research/` were imported from HackMD and are real writeups, not sample content. The sample flag displays a small label and an article notice; it does **not** hide a post.
+The Hack The Box article groups Secure Notes, Offlinea, Cursed Secret Party and PDFy in `content/research/lab-notes.md`. Each Markdown or MDX post counts once regardless of its number of challenges. The optional `sample: true` flag adds a label and an article notice. Use `draft: true` to hide an unpublished post.
 
 ## Write a research article
 
@@ -111,20 +111,28 @@ For a custom domain or another static host, set `SITE_URL` to the production ori
 - `src/plugins/code-window.ts` — Shiki window transformer
 - `src/styles/global.css` — typography, colors and responsive layout
 
-Visual direction is inspired by [Pxilg's blog](https://pxilg.com/blog/), with black surfaces, pixel typography, two-column clipped HUD cards, a dim animated digital matrix and a character-based Elaina portrait. Research includes Blog/Writeup filters. A theme toggle remembers the chosen light/dark theme locally; dark is the default.
+The pixel typography and matrix backdrop draw inspiration from [Pxilg's blog](https://pxilg.com/blog/). Dark mode is the default. The theme toggle remembers the visitor's choice locally.
+
+Research uses a list of articles with an interactive CRT illustration. Hover or focus a title to change its preview. Touch devices and browsers without JavaScript show the artwork and description inline. The Blog and Writeup filters support shareable links such as `/research/?category=writeup`. To assign artwork, map a post ID to a scene in `src/components/ResearchList.astro`. Unmapped posts use the terminal scene.
+
+The illustrations in `src/components/art/` use inline SVG. The screen transition and device tilt draw on [Pixel Transition](https://reactbits.dev/animations/pixel-transition) and [Tilted Card](https://reactbits.dev/components/tilted-card) from React Bits. They run in Astro with CSS and TypeScript.
 
 Pixel headings use VCR OSD Neue by Elli Sho, distributed as 100% Free with author credit requested ([font source](https://www.dafont.com/vcrosdneue.font), see public/fonts/NOTICE.md). Vietnamese headings use VT323 by Peter Hull for complete accents. Article body text uses Inter and code uses JetBrains Mono. All fonts are served locally.
 
 ## Home, motion and credentials
 
-Home fills the first viewport with the introduction and ASCII portrait, followed by data-driven counts, Certifications and About Me. `/about/` and `/cv/` redirect to Home's `#about` anchor. `/project/` lists published projects. Social icon links use owner-provided destinations; the supplied Hack The Box URL is the platform profile landing page, not an individual profile ID.
+The Home page opens with the introduction and portrait. “Scroll to explore” jumps to `#overview`, where each number counts up once as it enters the viewport. The final values are available to screen readers and appear immediately with motion paused, reduced motion enabled or JavaScript disabled. The CVE count links to `#security-achievements`.
+
+`/about/` and `/cv/` redirect to Home's `#about` anchor. `/project/` lists published projects. The Hack The Box links in the social bar and CTF results share the personal profile URL from `src/data/profile.ts`.
 
 Add certificate entries in `src/data/profile.ts` with `title`, `issuer`, `date`, `image` (public path), and optional verification `url`. The section uses one continuously looping image row with a visible pause control; hover, the global motion control and reduced-motion preferences also pause it. No credentials have been supplied, so the current images are clearly marked `SAMPLE / DEMO / NOT A REAL CREDENTIAL` and the public credential count remains `00`. Counts are calculated from the real content, including explicitly marked sample research notes.
 
-Matrix streams, the ASCII portrait, HUD scan lines, blinking terminal cursors and scroll reveals are restrained. Use the footer's Pause motion button to pause animation across pages. The browser's reduced-motion preference always wins. Article pages use a fixed desktop TOC with an active green section and both local and page-wide reading progress.
+Use the footer's Pause motion button to pause animation across pages. The browser's reduced-motion preference always wins. Article pages use a fixed desktop TOC with an active green section and both local and page-wide reading progress.
 
-The portrait is literal SVG text, generated offline from `src/assets/elaina-source.png` into `src/data/elaina-ascii.json`. The image is not downloaded by website visitors. Regenerate with `node scripts/build-ascii.mjs`. All character layers move together by only a few pixels so facial and hair details never separate. Artwork preparation and prompts are documented in `docs/artwork.md`.
+The Home portrait uses `src/components/HalftonePortrait.astro` and `src/lib/halftone.ts`. Astro generates responsive WebP files from `src/assets/elaina-source.png`, which also provide the fallback for browsers without canvas animations.
 
 ## Achievements
 
-`src/components/Achievements.astro` separates Security Research from CTF and renders the `securityAchievements` and `ctfAchievements` arrays in `src/data/profile.ts`. Security Research currently lists nine published CVEs: CVE-2026-134952 (Colissimo Officiel), CVE-2026-134125 (Extension for Leaflet Map), CVE-2026-131759 (Premium Blocks), CVE-2026-131715 (Kali Forms), CVE-2026-129027 (Taxi Booking Manager), CVE-2026-129060 (Booking and Rental Manager), CVE-2026-125831 (PowerPack Lite), CVE-2026-103067 (Memberful), and CVE-2026-62101 (EduAdmin Booking). CVE-2026-62101 was checked against the official CVE JSON record on 2026-09-20: EduAdmin Booking <= 5.4.2, unauthenticated broken authentication, CVSS 9.8, fixed in 6.0.0, finder credit `henise`. Each entry links to its CVE record and Patchstack advisory; re-check the official records before publishing updates. No CTF results were supplied, so that subsection is ready for real milestones without invented rankings. Patchstack is included among the six social links.
+`src/components/Achievements.astro` renders security disclosures and CTF results from `src/data/profile.ts`. The disclosure total includes pending reports. `src/components/HomeStats.astro` counts each distinct CVE identifier once when its entry has `status: 'published'` and the full `title` is the identifier.
+
+Verify the CVE record, finder credit and advisory against the [Patchstack profile](https://patchstack.com/database/researchers/e2b27fb5-836f-4e3e-8ae7-9a8c92082c69) before adding entries. Dates on these cards refer to the advisory publication date, which can differ from the CVE record date.

@@ -1,9 +1,9 @@
 export type Social = { label: string; url: string; icon: 'github' | 'mail' | 'facebook' | 'linkedin' | 'htb' | 'patchstack' };
 export const socials: Social[] = [
   { label: 'GitHub', url: 'https://github.com/h3n1s3', icon: 'github' },
-  { label: 'Facebook', url: 'https://www.facebook.com/viet.hoang.bui.33655', icon: 'facebook' },
+  { label: 'Facebook', url: 'https://www.facebook.com/vhoangbui1337', icon: 'facebook' },
   { label: 'Email', url: 'mailto:dariousdollars@gmail.com', icon: 'mail' },
-  { label: 'Hack The Box', url: 'https://profile.hackthebox.com/', icon: 'htb' },
+  { label: 'Hack The Box', url: 'https://profile.hackthebox.com/profile/019e933a-5e65-7050-a278-baed8ba59f1c?utm_medium=copy_url', icon: 'htb' },
   { label: 'Patchstack', url: 'https://patchstack.com/database/researchers/e2b27fb5-836f-4e3e-8ae7-9a8c92082c69', icon: 'patchstack' },
   { label: 'LinkedIn', url: 'https://www.linkedin.com/in/viet-hoang-bui-1152b0408/', icon: 'linkedin' },
 ];
@@ -32,7 +32,54 @@ export type SecurityAchievement = {
   advisoryLabel?: string;
 };
 
+export function countPublishedCves(entries: SecurityAchievement[]): number {
+  const ids = new Set<string>();
+  for (const { status, title } of entries) {
+    if (status === 'published' && /^CVE-\d{4}-\d{4,}$/.test(title)) ids.add(title);
+  }
+  return ids.size;
+}
+
 export const securityAchievements: SecurityAchievement[] = [
+  {
+    status: 'published',
+    statusLabel: 'PUBLISHED',
+    title: 'CVE-2026-147307',
+    description: 'Unauthenticated broken access control in weDocs for WordPress. Fixed in 2.6.4.',
+    date: '2026-12-09',
+    dateLabel: '9 Dec 2026',
+    meta: 'CVSS 5.3 / Medium',
+    url: 'https://www.cve.org/CVERecord?id=CVE-2026-147307',
+    credit: 'Credited as henise through the Patchstack Bug Bounty Program.',
+    advisoryUrl: 'https://patchstack.com/database/wordpress/plugin/wedocs/vulnerability/wordpress-wedocs-plugin-2-6-4-broken-access-control-vulnerability-2',
+    advisoryLabel: 'Read advisory',
+  },
+  {
+    status: 'published',
+    statusLabel: 'PUBLISHED',
+    title: 'CVE-2026-143999',
+    description: 'Subscriber-level broken access control in HivePress Claim Listings for WordPress. Fixed in 1.1.6.',
+    date: '2026-12-04',
+    dateLabel: '4 Dec 2026',
+    meta: 'CVSS 5.4 / Medium',
+    url: 'https://www.cve.org/CVERecord?id=CVE-2026-143999',
+    credit: 'Credited as henise through the Patchstack Bug Bounty Program.',
+    advisoryUrl: 'https://patchstack.com/database/wordpress/plugin/hivepress-claim-listings/vulnerability/wordpress-hivepress-claim-listings-plugin-1-1-6-broken-access-control-vulnerability',
+    advisoryLabel: 'Read advisory',
+  },
+  {
+    status: 'published',
+    statusLabel: 'PUBLISHED',
+    title: 'CVE-2026-141033',
+    description: 'Unauthenticated broken access control in AcyMailing SMTP Newsletter for WordPress. Fixed in 11.2.0.',
+    date: '2026-12-03',
+    dateLabel: '3 Dec 2026',
+    meta: 'CVSS 6.5 / Medium',
+    url: 'https://www.cve.org/CVERecord?id=CVE-2026-141033',
+    credit: 'Credited as henise through the Patchstack Bug Bounty Program.',
+    advisoryUrl: 'https://patchstack.com/database/wordpress/plugin/acymailing/vulnerability/wordpress-acymailing-smtp-newsletter-plugin-11-2-0-broken-access-control-vulnerability',
+    advisoryLabel: 'Read advisory',
+  },
   {
     status: 'published',
     statusLabel: 'PUBLISHED',
@@ -187,7 +234,15 @@ export const ctfAchievements: CtfAchievement[] = [
   },
 ];
 
-export type Project = { id: string; title: string; description: string; tags: string[]; url: string };
+export type Project = {
+  id: string;
+  title: string;
+  shortTitle?: string;
+  artwork?: 'laptop' | 'handheld';
+  description: string;
+  tags: string[];
+  url: string;
+};
 export const projects: Project[] = [
   {
     id: 'PR-001',
@@ -199,6 +254,8 @@ export const projects: Project[] = [
   {
     id: 'PR-002',
     title: 'KMA miniCTF 2026 / Web CTF Challenges',
+    shortTitle: 'KMA miniCTF 2026',
+    artwork: 'handheld',
     description: 'Designed and built three web security challenges for KMA miniCTF 2026: Simple Note, DNS Guard and Legend Portal.',
     tags: ['CTF', 'Web Security', 'Docker'],
     url: 'https://github.com/h3n1s3/web-ctf-challenges',

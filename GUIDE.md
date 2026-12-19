@@ -15,7 +15,11 @@
 | `src/content.config.ts` | Schema kiểm tra frontmatter của bài viết |
 | `src/data/profile.ts` | Social, chứng chỉ, CVE/report, CTF và project |
 | `src/lib/site.ts` | Tên, handle, vai trò, mô tả mặc định và GitHub footer |
-| `src/pages/index.astro` | Nội dung Home, About Me và Current Interests |
+| `src/pages/index.astro` | Nội dung Home, nút cuộn và About Me |
+| `src/components/HomeStats.astro` | Các bộ đếm trên Home và hiệu ứng tăng số khi cuộn |
+| `src/components/ResearchList.astro` | Danh sách bài và cảnh minh họa theo tên file |
+| `src/components/art/` | Máy CRT, các cảnh pixel và thiết bị trên trang Project |
+| `src/lib/research-browser.ts` | Bộ lọc, chuyển cảnh và hiệu ứng theo từng bài |
 | `src/pages/project.astro` | Giao diện danh sách project |
 | `public/` | Ảnh, PDF, favicon và asset được phục vụ trực tiếp |
 | `src/styles/global.css` | Màu sắc, typography, bố cục và animation |
@@ -48,7 +52,7 @@ npm run preview
 ```
 
 - `check`: kiểm tra Astro và TypeScript.
-- `test`: kiểm tra Markdown, code window, heading anchor và base path.
+- `test` kiểm tra Markdown, code window, heading anchor, base path và cách đếm CVE đã công bố.
 - `build`: tạo website tĩnh trong `dist/`.
 - `preview`: xem chính bản production vừa build.
 
@@ -148,7 +152,7 @@ Nên dùng tên file lowercase kebab-case như `oauth-state-bypass.md`; GitHub P
 | Field | Bắt buộc | Ý nghĩa |
 | --- | --- | --- |
 | `title` | Có | Tiêu đề bài |
-| `description` | Có | Mô tả trên card, metadata và RSS |
+| `description` | Có | Mô tả trong danh sách, metadata và RSS |
 | `date` | Có | Ngày xuất bản `YYYY-MM-DD`; dùng để sắp xếp mới nhất trước |
 | `updated` | Không | Ngày cập nhật; không thay đổi thứ tự bài |
 | `tags` | Không | Danh sách tag hiển thị; chưa tạo trang tag riêng |
@@ -168,7 +172,7 @@ Ngày trong tương lai vẫn public ngay nếu `draft` không phải `true`; si
 - Xóa: xóa file tương ứng.
 - Chuyển bài sample thành bài thật: thay nội dung và đặt `sample: false` hoặc bỏ field `sample`.
 
-Bài HackTheBox đi kèm vẫn có `sample: true`. Bốn writeup CTF mới trong `content/research/` là nội dung thật được nhập từ HackMD, không phải sample. Sample vẫn được tính trong Research, RSS, sitemap và các bộ đếm; dùng `draft: true` nếu muốn ẩn một bài.
+Bài HACK THE BOX trong `content/research/lab-notes.md` gồm bốn thử thách và được tính là một writeup. Khi thêm thử thách vào bài này, cập nhật `description` và `updated` rồi thêm tiêu đề cấp hai để tạo mục lục tự động. Bài có `sample: true` vẫn xuất hiện trong Research, RSS, sitemap và các bộ đếm. Dùng `draft: true` nếu muốn ẩn bài.
 
 ## 5. Markdown, MDX và Table of Contents
 
@@ -243,6 +247,8 @@ tags: [CTF, Web]
 
 Bài sẽ xuất hiện trong bộ lọc Writeup và được tính vào ô `WRITEUPS` trên Home.
 
+Trên máy tính, rê chuột hoặc nhấn Tab tới tên bài để xem cảnh trên màn hình CRT. Trên điện thoại, mỗi bài có một ảnh thu nhỏ. Bài mới tự dùng cảnh terminal. Để đổi cảnh, thêm tên file không kèm đuôi vào `scenes` trong `src/components/ResearchList.astro`. Ví dụ `'lab-notes': 'cube'`. Các cảnh hiện có gồm `flag`, `cube`, `lens`, `trophy`, `dusk` và `notes`.
+
 ## 8. Thêm chứng chỉ
 
 1. Đặt ảnh vào `public/certifications/`.
@@ -291,7 +297,8 @@ Thêm object vào `securityAchievements` trong `src/data/profile.ts`:
 - `url` biến title thành link.
 - `advisoryUrl` tạo link advisory riêng.
 - Chỉ thêm CVE, CVSS, affected/fixed version và finder credit sau khi nguồn công khai xác nhận.
-- Con số bên cạnh Security Research là tổng entry published và pending, không chỉ số CVE.
+- Ô PUBLISHED CVEs trên Home đếm mỗi mã một lần. Đặt `status: 'published'` và dùng đúng mã CVE làm toàn bộ `title`. Số bên cạnh Security Research tính cả các báo cáo đang chờ công bố và báo cáo chưa có mã CVE.
+- Với các mục từ Patchstack, dùng ngày công bố advisory trong `date`. Ngày này có thể khác ngày công bố hồ sơ CVE.
 
 Một report/advisory đã public nhưng chưa có CVE vẫn có thể dùng `status: 'published'`: đặt `title` thành tên finding hoặc sản phẩm, dùng `url` cho link chính và `advisoryUrl` cho link advisory nếu cần.
 
@@ -351,23 +358,17 @@ Thêm object vào mảng `projects` trong `src/data/profile.ts`:
 },
 ```
 
-Tất cả field đều bắt buộc. Giữ `id` duy nhất và tăng dần. Giao diện hiện gắn nhãn `OPEN SOURCE` và `Source on GitHub`, vì vậy `url` nên là repository/source công khai. Trang `/project/` và bộ đếm Projects tự cập nhật.
+Giữ `id` duy nhất và đặt `url` trỏ đến repo GitHub. Ngoài các trường bắt buộc ở trên, có thể dùng `shortTitle` cho tiêu đề hiển thị và `artwork: 'handheld'` cho minh họa máy chơi game. Mặc định, trang dùng `title` và hình laptop. Trang `/project/` và bộ đếm Projects tự cập nhật.
 
 Research tự sắp xếp mới nhất trước theo `date`. Chứng chỉ, Security Research, CTF và Projects hiển thị theo đúng thứ tự các object trong mảng tại `src/data/profile.ts`; muốn đổi thứ tự chỉ cần di chuyển object.
 
-## 13. Favicon và ảnh ASCII Elaina
+## 13. Favicon và chân dung trên trang chủ
 
 - Favicon: `public/favicon.svg`.
 - Nguồn portrait: `src/assets/elaina-source.png`.
-- Dữ liệu ASCII được generate: `src/data/elaina-ascii.json`.
+- Hiệu ứng chấm halftone nằm trong `src/components/HalftonePortrait.astro` và `src/lib/halftone.ts`.
 
-Sau khi thay `elaina-source.png`, chạy:
-
-```sh
-node scripts/build-ascii.mjs
-```
-
-Script tạo lưới 140 × 124 ký tự. Không sửa thủ công file JSON. Chi tiết quá trình artwork nằm trong `docs/artwork.md`.
+Sau khi thay `elaina-source.png`, chạy `npm run build` để Astro tối ưu lại ảnh cho các kích thước màn hình.
 
 ## 14. Xuất bản bằng GitHub Web
 

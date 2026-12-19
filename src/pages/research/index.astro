@@ -1,5 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Archive from '../../components/Archive.astro';
+import PixelCat from '../../components/art/PixelCat.astro';
 import ResearchList from '../../components/ResearchList.astro';
 import { getResearch } from '../../lib/research';
 import { profile } from '../../lib/site';
@@ -11,31 +13,66 @@ const filters = [
 ];
 ---
 <Layout title="Research" active="research" description={`Cybersecurity research, blog posts and writeups by ${profile.name}.`}>
-  <section class="page-intro research-intro"><h1 class="page-title">&lt;Research /&gt;</h1><p class="sr-only">Cybersecurity research, blog posts and writeups.</p></section>
-  <section aria-label="Research articles" class="research-index">
-    <div class="research-filters flex flex-wrap gap-2" aria-label="Filter research" hidden data-research-filters>
-      {filters.map(filter => <button type="button" data-filter={filter.value} aria-pressed={filter.value === 'all'} aria-controls="research-results"><span class="filter-prompt" aria-hidden="true">&gt; </span>{filter.label} <span class="filter-count">[{filter.count}]</span></button>)}
+  <Archive title="Research">
+    <div slot="tools" role="group" aria-label="Filter research" hidden data-research-filters>
+      {filters.map(({ label, count, value }) => (
+        <button type="button" data-filter={value} aria-pressed={value === 'all'} aria-controls="research-results">
+          {label} <sup>{count}</sup>
+        </button>
+      ))}
     </div>
-    <p class="sr-only" role="status" data-filter-status>{posts.length} research entries</p>
-    <div id="research-results">{posts.length ? <ResearchList posts={posts} headingLevel="h2" /> : <p class="empty-state">Research notes are on the way. Check back soon.</p>}</div>
-    <p class="empty-state" hidden data-no-results>No entries in this category yet.</p>
-  </section>
+    <section aria-label="Research articles" id="research-results">
+      <p class="sr-only" role="status" data-filter-status>{posts.length} research entries</p>
+      {posts.length ? <ResearchList posts={posts} /> : <p class="empty-state">Research notes are on the way. Check back soon.</p>}
+      <div class="empty-state" hidden data-no-results>
+        <svg viewBox="0 0 164 132" aria-hidden="true">
+          <path fill="#9e7946" stroke="#252739" stroke-width="3" d="M21 117V41h48l12 12h64v64z"/>
+          <path fill="#fff8db" stroke="#252739" stroke-width="3" d="M30 105V58h104v47z"/>
+          <path fill="#ffda86" stroke="#252739" stroke-width="3" d="M21 117 8 68h124l13 49z"/>
+          <path fill="#fff1bd" d="M30 89h30v7H30z"/>
+          <PixelCat x={50} y={18}/>
+        </svg>
+        <p>No posts in this category yet.</p>
+        <button type="button" data-reset-filter>Show all research</button>
+      </div>
+    </section>
+  </Archive>
 </Layout>
-<script>
-  const filters = document.querySelector<HTMLElement>('[data-research-filters]');
-  if (filters) {
-    filters.hidden = false;
-    const buttons = [...filters.querySelectorAll<HTMLButtonElement>('[data-filter]')];
-    const entries = [...document.querySelectorAll<HTMLElement>('.research-card')];
-    buttons.forEach(button => button.addEventListener('click', () => {
-      buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-      let count = 0;
-      entries.forEach(entry => {
-        entry.hidden = button.dataset.filter !== 'all' && button.dataset.filter !== entry.dataset.category;
-        if (!entry.hidden) count++;
-      });
-      document.querySelector('[data-filter-status]')!.textContent = `${count} ${button.dataset.filter === 'all' ? 'research' : button.dataset.filter} entries`;
-      document.querySelector<HTMLElement>('[data-no-results]')!.hidden = count !== 0;
-    }));
+
+<style>
+  [data-research-filters] {
+    display: flex;
+    gap: clamp(16px, 3vw, 40px);
+    font: 500 15px/1.4 var(--mono);
+    color: var(--muted);
   }
-</script>
+
+  [data-filter] {
+    position: relative;
+    min-height: 44px;
+    transition: color .2s;
+  }
+
+  [data-filter]::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .32s var(--ease-out);
+  }
+
+  [data-filter]:hover { color: var(--text); }
+  [data-filter][aria-pressed='true'] { color: var(--accent); }
+  [data-filter][aria-pressed='true']::after { transform: scaleX(1); }
+  sup { font-size: .72em; margin-left: .12em; }
+  .empty-state { text-align: center; padding-block: 8svh; }
+  .empty-state svg { display: block; width: 144px; margin: 0 auto 15px; color: #7cff6b; }
+  [data-reset-filter] { color: var(--accent); font: 14px/44px var(--mono); text-decoration: underline; text-underline-offset: 5px; }
+
+  @media (max-width: 580px) {
+    [data-research-filters] { width: 100%; justify-content: space-between; font-size: 14px; }
+  }
+</style>

@@ -1,0 +1,122 @@
+---
+import Keys from './Keys.astro';
+import PixelCat from './PixelCat.astro';
+interface Props { scene: string }
+const { scene } = Astro.props;
+---
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -10 585 502" aria-hidden="true" class="terminal">
+  <defs>
+    <linearGradient id="ivory" x1=".35" y1="0" x2=".6" y2="1">
+      <stop stop-color="#fffcee"/><stop offset=".63" stop-color="#dbd8cc"/><stop offset="1" stop-color="#c3bfb6"/>
+    </linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2=".4">
+      <stop stop-color="#a69f9c"/><stop offset=".35" stop-color="#918a89"/><stop offset="1" stop-color="#686475"/>
+    </linearGradient>
+    <linearGradient id="bezel" x1="0" y1="0" x2=".3" y2="1">
+      <stop stop-color="#514d57"/><stop offset=".47" stop-color="#84817e"/><stop offset="1" stop-color="#eee8d7"/>
+    </linearGradient>
+    <radialGradient id="glass">
+      <stop offset=".57" stop-color="#030e15" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0a0a1b" stop-opacity=".46"/>
+    </radialGradient>
+    <pattern id="lines" width="1" height="3" patternUnits="userSpaceOnUse">
+      <rect width="1" height=".9" fill="#081526" opacity=".42"/>
+    </pattern>
+    <pattern id="vents" width="6" height="5" patternUnits="userSpaceOnUse">
+      <rect width="3.4" height="5" fill="#403d48"/><rect x="3.4" width="1" height="5" fill="#b7b1a7"/>
+    </pattern>
+    <clipPath id="tube">
+      <path d="M40 36Q45 29 71 28Q160 24 242 28Q268 29 274 36Q283 44 281 108Q283 174 274 181Q267 189 242 190Q155 194 70 190Q46 189 40 181Q32 173 32 108Q32 44 40 36"/>
+    </clipPath>
+    <clipPath id="pixel-in" clipPathUnits="userSpaceOnUse"><path data-screen-clip d="M0 0h160v100H0z"/></clipPath>
+  </defs>
+
+  <!-- The cable, chassis, and monitor share the same receding edges. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path id="cord" d="M110 367C21 355-13 383 53 400S154 393 159 418M481 309C578 289 563 346 511 354S473 379 488 413"/>
+    <use href="#cord" stroke="#322f40" stroke-width="8"/>
+    <use href="#cord" stroke="#aba59e" stroke-width="4"/>
+    <use href="#cord" stroke="#eee7d9" stroke-width="1.2" transform="translate(0 -1)"/>
+  </g>
+  <g stroke="#292733" stroke-width="2.5" stroke-linejoin="round">
+    <path fill="#5b5663" d="m91 371 329 19 71-38v13l-70 45-330-20z"/>
+    <path fill="#d7d2ca" d="M81 326l75-41 349 15-81 46z"/>
+    <path fill="url(#side)" d="M424 344l81-44v55l-81 50z"/>
+    <path fill="url(#ivory)" d="M81 326l343 18v61L81 386z"/>
+    <path fill="#615f6a" d="M391 338l68-39-217-24-108 50z"/>
+    <path fill="#89847d" d="M144 308v15l214 12 53-28v-16z"/>
+    <path fill="#beb8ae" d="M144 309v14l214 12v-14z"/>
+  </g>
+  <g transform="matrix(1 .053 0 1 81 326)">
+    <path d="M3 3h335" stroke="#fff" stroke-width="3"/>
+    <rect x="16" y="13" width="104" height="34" rx="2" fill="url(#vents)"/>
+    <path d="M134 2v56m62-56v56" stroke="#86817a" stroke-width="1.6"/>
+    <circle cx="166" cy="29" r="12" fill="#f6efdc" stroke="#706b70" stroke-width="2"/>
+    <circle cx="166" cy="29" r="8" fill="#44434f"/>
+    <circle cx="166" cy="29" r="4" fill="currentColor"/>
+    <rect x="209" y="9" width="120" height="42" rx="2" fill="#aaa498" stroke="#615c67" stroke-width="1.5"/>
+    <rect x="213" y="12" width="112" height="35" rx="1" fill="url(#ivory)"/>
+    <rect x="223" y="20" width="93" height="6" fill="#1f202b"/>
+    <rect x="288" y="34" width="26" height="6" fill="#a9a49c" stroke="#77747a"/>
+    <path d="M225 37h8" stroke="#5b575b" stroke-width="4"/>
+    <path d="M226 37h6" stroke="currentColor" stroke-width="2"/>
+  </g>
+  <g transform="matrix(1 -.6 0 1 440 350)"><rect width="52" height="25" fill="url(#vents)"/></g>
+  <g stroke="#272736" stroke-width="2.5" stroke-linejoin="round">
+    <path fill="#e7e4da" d="M98 72l73-31q5-2 13-2l293 15q9 1 10 8l-84 39z"/>
+    <path fill="url(#side)" d="M394 89l81-34q12-2 13 10v192q0 12-9 18l-82 54z"/>
+    <path fill="#7d7882" d="M413 84l15-6v230l-16 11z"/>
+    <path fill="#aaa598" d="M393 90l21-7v234l-20 13z"/>
+  </g>
+  <g transform="matrix(1 -.45 0 1 438 90)">
+    <rect width="40" height="83" fill="url(#vents)"/>
+    <path d="M0 27h40M0 55h40" stroke="#8b8489" stroke-width="5"/>
+  </g>
+  <g transform="matrix(1 -.63 0 1 438 264)">
+    <rect width="40" height="23" fill="url(#vents)"/>
+  </g>
+  <g transform="matrix(1 .054 0 1 90 72)">
+    <rect x="-1" width="315" height="242" rx="14" stroke="#302f38" fill="url(#ivory)" stroke-width="3"/>
+    <path d="M3 215V17Q3 4 16 4H297" stroke="#fffef7" opacity=".88" stroke-width="4" fill="none"/>
+    <path d="M1 220q0 17 14 18h285q10 0 10-13V14" stroke="#aea998" stroke-width="4" fill="none"/>
+    <rect x="17" y="13" width="279" height="192" rx="21" fill="url(#bezel)" stroke="#b6b0a3" stroke-width="1.6"/>
+    <rect x="26" y="21" width="261" height="176" rx="20" fill="#0f1018"/>
+    <g clip-path="url(#tube)">
+      <g transform="translate(31 25) scale(1.575 1.68)">
+        <use data-screen-last href={`#scene-${scene}`}/>
+        <use data-screen-now href={`#scene-${scene}`} clip-path="url(#pixel-in)"/>
+        <path data-screen-flash fill="currentColor" opacity=".68"/>
+      </g>
+      <rect x="30" y="23" width="254" height="172" fill="url(#glass)"/>
+      <rect x="30" y="23" width="254" height="172" fill="url(#lines)"/>
+      <path fill="#e2fff9" opacity=".09" d="M35 40q20-18 97-15l-63 98q-13 23-40 28z"/>
+      <path fill="none" stroke="#e8ffff" stroke-linecap="round" opacity=".45" stroke-width="3" d="M40 65Q40 34 63 35L84 34"/>
+    </g>
+    <g fill="#38363c">
+      <text x="25" y="228" font-family="var(--pixel)" font-size="16">h3n1s3</text>
+      <rect x="183" y="218" width="15" height="5" rx="2"/>
+      <rect x="204" y="218" width="15" height="5" rx="2"/>
+      <rect x="225" y="218" width="15" height="5" rx="2"/>
+      <rect x="253" y="218" width="8" height="5" rx="1"/>
+      <circle cx="280" cy="220" r="10"/>
+    </g>
+    <path stroke="currentColor" stroke-width="3" d="M254 220h6"/>
+    <circle cx="280" cy="219" r="7.5" fill="#eeebd8" stroke="#aaa59f" stroke-width="2"/>
+  </g>
+  <PixelCat x={279} y={31} scale={1.16}/>
+  <g transform="matrix(1 .055 0 1 99 397)" stroke-linejoin="round" stroke="#292934" stroke-width="2.2">
+    <path d="M-61 56h319l63-53v10l-60 57H-57z" fill="#857f84"/>
+    <path d="M-61 56h321v14H-57z" fill="#b6b0a5"/>
+    <path d="M-61 56L0 0h321l-61 56z" fill="url(#ivory)"/>
+    <g transform="matrix(1 0 -.98 .86 10 3)"><Keys /></g>
+  </g>
+  <g transform="translate(486 401) rotate(24)" stroke="#373441" stroke-width="2" stroke-linejoin="round">
+    <path d="M-26 15q2-18 27-18t27 17v32q0 17-26 17t-28-17z" fill="#8d8785"/>
+    <rect x="-26" y="-3" width="52" height="57" rx="16" fill="url(#ivory)"/>
+    <path d="M-26 17q25 6 52 0M0 20V-2" fill="none"/>
+  </g>
+</svg>
+
+<style>
+  .terminal { width: 100%; overflow: visible; }
+</style>
